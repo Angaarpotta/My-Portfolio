@@ -1,6 +1,7 @@
 import os
 import re
 from flask import Flask, request, jsonify, send_from_directory
+from flask_cors import CORS
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
@@ -11,6 +12,11 @@ dotenv_path = os.path.join(script_dir, '.env')
 load_dotenv(dotenv_path, override=True)
 
 app = Flask(__name__, static_folder='.', static_url_path='')
+
+# Allow the browser front-end (e.g. your Netlify site) to call this API cross-origin.
+# "*" lets any origin call /api/*. To lock it to your site only, replace "*" with
+# your domain, e.g. {"origins": ["https://spontaneous-brioche-8605bd.netlify.app"]}
+CORS(app, resources={r"/api/*": {"origins": "*"}})
 
 # Initialize Google Gen AI
 api_key = os.getenv("GEMINI_API_KEY")
@@ -98,7 +104,7 @@ KB = [
         "kw": ['why hire', 'why should', 'best', 'strength', 'unique', 'stand out', 'fit', 'value', 'bring', 'edge'],
         "a": "His edge is the bridge between business and technical: he can scope requirements with stakeholders and then build the solution — SQL, Power BI, Python/R models and n8n automation — so AI projects actually ship and deliver measurable results."
     }
-];
+]
 
 STOP = {'a': 1, 'an': 1, 'the': 1, 'is': 1, 'are': 1, 'was': 1, 'were': 1, 'do': 1, 'does': 1, 'did': 1, 'he': 1, 'she': 1, 'his': 1, 'her': 1, 'you': 1, 'your': 1, 'me': 1, 'my': 1, 'of': 1, 'to': 1, 'in': 1, 'on': 1, 'for': 1, 'and': 1, 'or': 1, 'what': 1, 'whats': 1, 'tell': 1, 'can': 1, 'could': 1, 'would': 1, 'please': 1, 'with': 1, 'as': 1, 'at': 1, 'it': 1, 'i': 1, 'about': 1, 'know': 1, 'has': 1, 'have': 1}
 
@@ -195,5 +201,6 @@ def serve(path):
 
 if __name__ == '__main__':
     port = int(os.getenv("PORT", 3000))
+    debug = os.getenv("FLASK_DEBUG", "0") == "1"   # off by default (safe for public hosting)
     print(f"Starting server on http://localhost:{port}...")
-    app.run(host='0.0.0.0', port=port, debug=True)
+    app.run(host='0.0.0.0', port=port, debug=debug)
